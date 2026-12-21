@@ -1,0 +1,48 @@
+import { useState } from 'react'
+import { Container, TextField, Button, Typography, Alert, Box } from '@mui/material'
+import { Link, useNavigate } from 'react-router-dom'
+import api from '../api'
+import { useAuth } from '../AuthContext'
+
+export default function Login() {
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const { login } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogin = async () => {
+    setError('')
+    try {
+      const res = await api.post('/auth/login', { username, password })
+      login(res.data)
+      navigate('/')
+    } catch (e) {
+      setError(e.response?.data || 'Login failed')
+    }
+  }
+
+  return (
+    <Container maxWidth="sm" sx={{ py: 4 }}>
+      <Typography variant="h4" gutterBottom>Login</Typography>
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <TextField
+          label="Username"
+          value={username}
+          onChange={e => setUsername(e.target.value)}
+        />
+        <TextField
+          label="Password"
+          type="password"
+          value={password}
+          onChange={e => setPassword(e.target.value)}
+        />
+        <Button variant="contained" onClick={handleLogin}>Login</Button>
+        <Typography variant="body2">
+          No account? <Link to="/register">Register</Link>
+        </Typography>
+      </Box>
+    </Container>
+  )
+}
